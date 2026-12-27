@@ -4,7 +4,7 @@ from deep_research_agent.state import ResearchState
 
 def planner_node(state: ResearchState) -> dict:
     """Generate 2 search queries from the user's question."""
-    
+
     question = state["messages"][-1].content
 
     gen_queries = [
