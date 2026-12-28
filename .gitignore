@@ -9,3 +9,6 @@ wheels/
 # Virtual environments
 .venv
 arch
+
+# Local environment variables
+.env
