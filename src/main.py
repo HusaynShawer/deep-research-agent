@@ -7,7 +7,7 @@ def call_researcher():
     print("Researcher called. Performing research...")
     # Here you would implement the actual research logic
     state = {
-        "search_query": ["سؤال البحث هنا"],
+        "search_query": ["What are the latest advancements in AI research?"],
     }
     r = researcher_node(state)
     return r
