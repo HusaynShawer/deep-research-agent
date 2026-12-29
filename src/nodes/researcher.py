@@ -27,53 +27,46 @@ def _search(query: str) -> list[dict]:
 def researcher_node(state: ResearchState) -> dict:
     """Execute search queries and collect research results."""
 
-    logger.info(
-        "researcher.start",
-        num_queries=len(state["search_query"]),
-    )
+    if state["status"] == "reflecting":
+        queries = state["follow_up_queries"]
 
-    try:
-        all_results = []
+        logger.info(
+            "researcher.follow_up",
+            problem=state["reflection_notes"][-1],
+            num_queries=len(queries),
+        )
 
-        for query in state["search_query"]:
-            results = _search(query)
+    else:
+        queries = state["search_query"]
 
-            for result in results:
-                all_results.append({
-                    "query": query,
-                    "title": result.get("title", ""),
-                    "url": result.get("url", ""),
-                    "content": result.get("content", ""),
-                })
+    all_results = []
 
-    except Exception as e:
-        logger.exception("researcher.failed")
+    for query in queries:
+        results = _search(query)
 
-        return {
-            "status": "failed",
-            "errors": [f"researcher: {type(e).__name__}: {e}"],
-        }
+        for result in results:
+            all_results.append({
+                "query": query,
+                "title": result.get("title", ""),
+                "url": result.get("url", ""),
+                "content": result.get("content", ""),
+            })
 
     if not all_results:
         return {
             "status": "failed",
-            "errors": ["researcher: No search results found."],
+            "errors": ["No search results found."],
         }
-
-    logger.info(
-        "researcher.done",
-        num_sources=len(all_results),
-    )
 
     return {
         "status": "researching",
-        "sources": all_results,
-        "messages": [
-            AIMessage(
-                content=(
-                    f"Research completed. "
-                    f"Collected {len(all_results)} sources."
-                )
-            )
+        "sources_gathered": [
+            {
+                "url": item["url"],
+                "title": item["title"],
+                "snippet": item["content"],
+            }
+            for item in all_results
         ],
+        "follow_up_queries": [],
     }

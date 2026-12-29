@@ -43,6 +43,7 @@ class ResearchState(TypedDict):
     web_research_result: Annotated[list[ResearchResult], operator.add]
     sources_gathered: Annotated[list[Source], operator.add]
     reflection_notes: Annotated[list[str], operator.add]
+    follow_up_queries: list[str]
 
     final_report: str
     citations: list[Citation]
